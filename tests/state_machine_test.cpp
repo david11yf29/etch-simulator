@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "state_machine.h"
+#include "etch_machine.h"
 
 TEST(StateMachineTest, IdleStartGoesToPumping) {
     EXPECT_EQ(nextState(State::Idle, Event::Start), State::Pumping);
@@ -30,4 +31,29 @@ TEST(ToStringTest, ReturnsStateName) {
     EXPECT_EQ(toString(State::Pumping), "Pumping");
     EXPECT_EQ(toString(State::Processing), "Processing");
     EXPECT_EQ(toString(State::Alarm), "Alarm");
+}
+
+TEST(EtchMachineTest, StartsInIdle) {
+    EtchMachine machine;
+    EXPECT_EQ(machine.state(), State::Idle);
+}
+
+TEST(EtchMachineTest, ValidEventChangesState) {
+    EtchMachine machine;
+    EXPECT_TRUE(machine.handle(Event::Start));
+    EXPECT_EQ(machine.state(), State::Pumping);
+}
+
+TEST(EtchMachineTest, InvalidEventKeepsState) {
+    EtchMachine machine;
+    EXPECT_FALSE(machine.handle(Event::ProcessDone));
+    EXPECT_EQ(machine.state(), State::Idle);
+}
+
+TEST(EtchMachineTest, FullCycleReturnsToIdle) {
+    EtchMachine machine;
+    EXPECT_TRUE(machine.handle(Event::Start));
+    EXPECT_TRUE(machine.handle(Event::PressureReady));
+    EXPECT_TRUE(machine.handle(Event::ProcessDone));
+    EXPECT_EQ(machine.state(), State::Idle);
 }

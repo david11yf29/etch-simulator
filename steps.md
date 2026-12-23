@@ -7,7 +7,7 @@
 - [x] 第 1 步：跑通骨架
 - [x] 第 2 步：補完狀態轉換
 - [x] 第 3 步：加 `toString(State)`
-- [ ] 第 4 步：加 `EtchMachine` class
+- [x] 第 4 步：加 `EtchMachine` class
 - [ ] 第 5 步：加指令迴圈
 - [ ] 第 6 步：加感測器檢查
 - [ ] 第 7 步（選做）：用 `std::thread` 回報感測值

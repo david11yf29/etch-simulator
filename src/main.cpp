@@ -1,11 +1,11 @@
 #include <iostream>
-#include "state_machine.h"
+#include "etch_machine.h"
 
 int main() {
-    State current = State::Idle;
-    auto next = nextState(current, Event::Start);
-    if (next) {
-        std::cout << toString(current) << " -> " << toString(*next) << "\n";
+    EtchMachine machine;
+    State before = machine.state();
+    if (machine.handle(Event::Start)) {
+        std::cout << toString(before) << " -> " << toString(machine.state()) << "\n";
     }
     return 0;
 }
