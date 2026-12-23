@@ -8,3 +8,7 @@ TEST(StateMachineTest, IdleStartGoesToPumping) {
 TEST(StateMachineTest, IdleRejectsProcessDone) {
     EXPECT_EQ(nextState(State::Idle, Event::ProcessDone), std::nullopt);
 }
+
+TEST(StateMachineTest, FaultGoesToAlarm) {
+    EXPECT_EQ(nextState(State::Idle, Event::Fault), State::Alarm);
+}
