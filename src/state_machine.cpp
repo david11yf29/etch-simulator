@@ -12,8 +12,15 @@ std::optional<State> nextState(State s, Event e) {
             // 待機時只接受 Start，開始抽真空
             if (e == Event::Start) return State::Pumping;
             break;  // 其他事件不合法，離開 switch
-        default:
-            break;  // 其他狀態的規則尚未實作（第 2 步補上）
+        case State::Pumping:
+            if (e == Event::PressureReady) return State::Processing;
+            break;
+        case State::Processing:
+            if (e == Event::ProcessDone) return State::Idle;
+            break;
+        case State::Alarm:
+            if (e == Event::Reset) return State::Idle;
+            break;
     }
 
     // 走到這裡代表沒有符合任何規則，拒絕這次轉換

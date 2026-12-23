@@ -12,3 +12,15 @@ TEST(StateMachineTest, IdleRejectsProcessDone) {
 TEST(StateMachineTest, FaultGoesToAlarm) {
     EXPECT_EQ(nextState(State::Idle, Event::Fault), State::Alarm);
 }
+
+TEST(StateMachineTest, PumpingPressureReadyGoesToProcessing) {
+    EXPECT_EQ(nextState(State::Pumping, Event::PressureReady), State::Processing);
+}
+
+TEST(StateMachineTest, ProcessingProcessDoneGoesToIdle) {
+    EXPECT_EQ(nextState(State::Processing, Event::ProcessDone), State::Idle);
+}
+
+TEST(StateMachineTest, AlarmResetGoesToIdle) {
+    EXPECT_EQ(nextState(State::Alarm, Event::Reset), State::Idle);
+}
