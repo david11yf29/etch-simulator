@@ -24,3 +24,10 @@ TEST(StateMachineTest, ProcessingProcessDoneGoesToIdle) {
 TEST(StateMachineTest, AlarmResetGoesToIdle) {
     EXPECT_EQ(nextState(State::Alarm, Event::Reset), State::Idle);
 }
+
+TEST(ToStringTest, ReturnsStateName) {
+    EXPECT_EQ(toString(State::Idle), "Idle");
+    EXPECT_EQ(toString(State::Pumping), "Pumping");
+    EXPECT_EQ(toString(State::Processing), "Processing");
+    EXPECT_EQ(toString(State::Alarm), "Alarm");
+}

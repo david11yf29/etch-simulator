@@ -2,9 +2,10 @@
 #include "state_machine.h"
 
 int main() {
-    auto next = nextState(State::Idle, Event::Start);
-    if (next == State::Pumping) {
-        std::cout << "Idle -> Pumping\n";
+    State current = State::Idle;
+    auto next = nextState(current, Event::Start);
+    if (next) {
+        std::cout << toString(current) << " -> " << toString(*next) << "\n";
     }
     return 0;
 }
