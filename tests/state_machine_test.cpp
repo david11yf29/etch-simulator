@@ -78,3 +78,22 @@ TEST(PressureTest, OverLimitGoesToAlarm) {
     EXPECT_FALSE(machine.checkPressure(50.1));
     EXPECT_EQ(machine.state(), State::Alarm);
 }
+
+TEST(InterlockTest, PressureSafetyLimit) {
+    EXPECT_TRUE(isPressureSafe(50.0));
+    EXPECT_FALSE(isPressureSafe(50.1));
+}
+
+TEST(InterlockTest, ResetAllowedWhenPressureNormal) {
+    EtchMachine machine;
+    machine.handle(Event::Fault);
+    EXPECT_TRUE(machine.reset(30.0));
+    EXPECT_EQ(machine.state(), State::Idle);
+}
+
+TEST(InterlockTest, ResetRefusedWhenPressureTooHigh) {
+    EtchMachine machine;
+    machine.handle(Event::Fault);
+    EXPECT_FALSE(machine.reset(50.1));
+    EXPECT_EQ(machine.state(), State::Alarm);
+}

@@ -10,7 +10,7 @@
 - [x] 第 4 步：加 `EtchMachine` class
 - [x] 第 5 步：加指令迴圈
 - [x] 第 6 步：加感測器檢查
-- [ ] 第 6b 步：Reset 安全檢查（interlock）
+- [x] 第 6b 步：Reset 安全檢查（interlock）
 - [ ] 第 7a 步：感測器 thread
 - [ ] 第 7b 步：改用 event queue
 - [ ] 第 7c 步：安全停機
