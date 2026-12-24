@@ -1,10 +1,13 @@
 #include <iostream>
 #include <string>
+#include <random>
 #include "etch_machine.h"
 
 int main() {
     EtchMachine machine;
     std::string line;
+    std::mt19937 rng{ std::random_device{}() };
+    std::uniform_real_distribution<double> pressureDist{ 0.0, 60.0 };
 
     std::cout << "Commands: start, reset, quit\n";
 
@@ -12,6 +15,17 @@ int main() {
         std::cout << "[" << toString(machine.state()) << "] > ";
         if (!std::getline(std::cin, line)) break;
         if (line == "quit") break;
+
+        if (line == "sense") {
+            double pressure = pressureDist(rng);
+            std::cout << "Pressure: " << pressure << " mTorr\n";
+
+            State before = machine.state();
+            if (!machine.checkPressure(pressure)) {
+                std::cout << "Over limit! " << toString(before) << " -> " << toString(machine.state()) << "\n";
+            }
+            continue;
+        }
 
         Event event;
         if (line == "start") {

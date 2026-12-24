@@ -57,3 +57,24 @@ TEST(EtchMachineTest, FullCycleReturnsToIdle) {
     EXPECT_TRUE(machine.handle(Event::ProcessDone));
     EXPECT_EQ(machine.state(), State::Idle);
 }
+
+TEST(PressureTest, NormalPressureKeepsState) {
+    EtchMachine machine;
+    machine.handle(Event::Start);
+    EXPECT_TRUE(machine.checkPressure(30.0));
+    EXPECT_EQ(machine.state(), State::Pumping);
+}
+
+TEST(PressureTest, ExactLimitIsStillOk) {
+    EtchMachine machine;
+    machine.handle(Event::Start);
+    EXPECT_TRUE(machine.checkPressure(50.0));
+    EXPECT_EQ(machine.state(), State::Pumping);
+}
+
+TEST(PressureTest, OverLimitGoesToAlarm) {
+    EtchMachine machine;
+    machine.handle(Event::Start);
+    EXPECT_FALSE(machine.checkPressure(50.1));
+    EXPECT_EQ(machine.state(), State::Alarm);
+}
