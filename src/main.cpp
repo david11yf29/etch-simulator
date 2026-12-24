@@ -44,12 +44,22 @@ int main() {
             continue;
         }
 
-        State before = machine.state();
-        bool ok = (event == Event::Reset) ? machine.reset(pressure) : machine.handle(event);
-        if (ok) {
+        const State before = machine.state();
+        const bool blockedByInterlock =
+            event == Event::Reset && before == State::Alarm && !isPressureSafe(pressure);
+
+        bool accepted = false;
+        if (event == Event::Reset) {
+            accepted = machine.reset(pressure);
+        }
+        else {
+            accepted = machine.handle(event);
+        }
+
+        if (accepted) {
             std::cout << toString(before) << " -> " << toString(machine.state()) << "\n";
         }
-        else if (event == Event::Reset && before == State::Alarm) {
+        else if (blockedByInterlock) {
             std::cout << "Interlock: pressure still " << pressure << " mTorr, reset refused\n";
         }
         else {
