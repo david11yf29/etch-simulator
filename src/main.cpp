@@ -1,6 +1,10 @@
+#include <atomic>
+#include <chrono>
 #include <iostream>
-#include <string>
+#include <mutex>
 #include <random>
+#include <string>
+#include <thread>
 #include "etch_machine.h"
 
 int main() {

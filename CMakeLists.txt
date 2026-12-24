@@ -10,7 +10,8 @@ add_library(etch_core src/state_machine.cpp src/etch_machine.cpp)
 target_include_directories(etch_core PUBLIC include)
 
 add_executable(etch_sim src/main.cpp)
-target_link_libraries(etch_sim PRIVATE etch_core)
+find_package(Threads REQUIRED)
+target_link_libraries(etch_sim PRIVATE etch_core Threads::Threads)
 
 # 下載 GoogleTest，類似 Maven dependency
 include(FetchContent)
