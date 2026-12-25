@@ -4,38 +4,38 @@
  
 ## 進度
  
-- [x] 第 1 步：跑通骨架
-- [x] 第 2 步：補完狀態轉換
-- [x] 第 3 步：加 `toString(State)`
-- [x] 第 4 步：加 `EtchMachine` class
-- [x] 第 5 步：加指令迴圈
-- [x] 第 6 步：加感測器檢查
-- [x] 第 6b 步：Reset 安全檢查（interlock）
-- [ ] 第 7a 步：感測器 thread
-- [ ] 第 7b 步：改用 event queue
-- [ ] 第 7c 步：安全停機
-- [ ] 第 8a 步：可抽換感測器
-- [ ] 第 8b 步：寫入檔案的 log
-- [ ] 第 8c 步：GitHub Actions 自動測試
-- [ ] 第 9a 步：README 和設計圖
-- [ ] 第 9b 步：除錯紀錄
-- [ ] 第 9c 步：面試問答與驗收
+- [x] 第 1 步：跑通骨架 // 建立專案骨架，確認編譯、執行、測試都能跑
+- [x] 第 2 步：補完狀態轉換 // 補齊 Pumping、Processing、Alarm 的轉換規則，不合法的事件一律拒絕
+- [x] 第 3 步：加 `toString(State)` // 把狀態轉成文字，才能印出 `Idle -> Pumping`
+- [x] 第 4 步：加 `EtchMachine` class // 用 class 保存目前狀態，只能透過 `handle()` 改變
+- [x] 第 5 步：加指令迴圈 // 從鍵盤讀取 `start`、`reset`、`quit` 來操作機台
+- [x] 第 6 步：加感測器檢查 // 用 `sense` 模擬量測壓力，超過 50 mTorr 就進入 Alarm
+- [x] 第 6b 步：Reset 安全檢查（interlock） // 壓力仍超標時拒絕 reset，維持在 Alarm
+- [ ] 第 7a 步：感測器 thread // 背景每 500 ms 自動量測壓力，用 mutex 保護共用資料
+- [ ] 第 7b 步：改用 event queue // 鍵盤和感測器只送事件，由控制 thread 統一處理並改變狀態
+- [ ] 第 7c 步：安全停機 // 輸入 `quit` 時依序結束所有 thread，不卡住也不崩潰
+- [ ] 第 8a 步：可抽換感測器 // 感測器抽成介面，正式執行用亂數，測試用固定數值
+- [ ] 第 8b 步：寫入檔案的 log // 把時間、thread、狀態、事件寫進檔案，方便追查 Alarm 原因
+- [ ] 第 8c 步：GitHub Actions 自動測試 // 每次 push 自動在 Linux 上編譯、測試並檢查 race condition
+- [ ] 第 9a 步：README 和設計圖 // 用英文 README 和圖說明專案，讓別人能自行編譯執行
+- [ ] 第 9b 步：除錯紀錄 // 記錄真正遇到的 bug：現象、原因、修正、預防
+- [ ] 第 9c 步：面試問答與驗收 // 不看程式碼回答設計問題，並做最後驗收
  
 以上全部完成，專案就算合格。以下選做，不影響投履歷：
  
-- [ ] 選做 1：Observer pattern
-- [ ] 選做 2：C# log 分析工具
-- [ ] 選做 3：Watchdog
-- [ ] 選做 4：template 版 queue
+- [ ] 選做 1：Observer pattern // 進入 Alarm 時，自動通知 log、停機等多個模組
+- [ ] 選做 2：C# log 分析工具 // 讀取 log，統計各狀態停留時間和 alarm 次數
+- [ ] 選做 3：Watchdog // 監控感測器 thread，太久沒回報就觸發 Fault
+- [ ] 選做 4：template 版 queue // 把 `EventQueue` 改成可存放任何型別的 `ThreadSafeQueue<T>`
  
 進階加深，開始投履歷後再依面試結果挑選：
  
-- [ ] 進階 1：故障注入與 log 重播
-- [ ] 進階 2：多 chamber 排程
-- [ ] 進階 3：Recipe 引擎
-- [ ] 進階 4：硬體通訊層
-- [ ] 進階 5：SECS/GEM（簡化版）
-- [ ] 進階 6：效能優化
+- [ ] 進階 1：故障注入與 log 重播 // 模擬感測器故障，再用 log 重現同一個 Alarm
+- [ ] 進階 2：多 chamber 排程 // 一支機械手臂服務多個 chamber，避免 deadlock
+- [ ] 進階 3：Recipe 引擎 // 從檔案讀取製程配方，換配方不用重新編譯
+- [ ] 進階 4：硬體通訊層 // 模擬 UART 封包，處理資料損壞和逾時重試
+- [ ] 進階 5：SECS/GEM（簡化版） // 用 TCP 向工廠主機回報狀態和 alarm，並接收指令
+- [ ] 進階 6：效能優化 // 量測事件處理延遲，比較加鎖和 lock-free queue
  
 ## 第 1 步：跑通骨架
  
