@@ -68,7 +68,7 @@ int main() {
 
             std::unique_lock<std::mutex> lock(stopMutex);
             const bool stopping = stopCv.wait_for(lock, std::chrono::milliseconds(500),
-                [&] {    return stopRequested;});
+                [&] { return stopRequested;});
 
             if (stopping) break;
         }
