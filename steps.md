@@ -13,7 +13,7 @@
 - [x] 第 6b 步：Reset 安全檢查（interlock） // 壓力仍超標時拒絕 reset，維持在 Alarm
 - [x] 第 7a 步：感測器 thread // 背景每 500 ms 自動量測壓力，用 mutex 保護共用資料
 - [x] 第 7b 步：改用 event queue // 鍵盤和感測器只送事件，由控制 thread 統一處理並改變狀態
-- [ ] 第 7c 步：安全停機 // 輸入 `quit` 時依序結束所有 thread，不卡住也不崩潰
+- [x] 第 7c 步：安全停機 // 輸入 `quit` 時依序結束所有 thread，不卡住也不崩潰
 - [ ] 第 8a 步：可抽換感測器 // 感測器抽成介面，正式執行用亂數，測試用固定數值
 - [ ] 第 8b 步：寫入檔案的 log // 把時間、thread、狀態、事件寫進檔案，方便追查 Alarm 原因
 - [ ] 第 8c 步：GitHub Actions 自動測試 // 每次 push 自動在 Linux 上編譯、測試並檢查 race condition

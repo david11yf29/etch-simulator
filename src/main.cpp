@@ -1,5 +1,6 @@
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <iostream>
 #include <mutex>
 #include <random>
@@ -12,7 +13,10 @@ int main() {
 
     EventQueue queue;
     std::atomic<double> pressure{ 0.0 };
-    std::atomic<bool> running{ true };
+
+    std::mutex stopMutex;
+    std::condition_variable stopCv;
+    bool stopRequested = false;
 
     std::mutex coutMutex;
     auto print = [&coutMutex](const std::string &text) {
@@ -57,11 +61,16 @@ int main() {
         std::mt19937 rng{ std::random_device{}() };
         std::uniform_real_distribution<double> pressureDist{ 0.0, 60.0 };
 
-        while (running) {
+        while (true) {
             const double reading = pressureDist(rng);
             pressure = reading;
             queue.push(isPressureSafe(reading) ? Event::PressureReady : Event::Fault);
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+            std::unique_lock<std::mutex> lock(stopMutex);
+            const bool stopping = stopCv.wait_for(lock, std::chrono::milliseconds(500),
+                [&] {    return stopRequested;});
+
+            if (stopping) break;
         }
         });
 
@@ -84,9 +93,16 @@ int main() {
         }
     }
 
-    running = false;
+    {
+        std::lock_guard<std::mutex> lock(stopMutex);
+        stopRequested = true;
+    }
+
+    stopCv.notify_one();
     sensor.join();
+
     queue.close();
+
     control.join();
     return 0;
 }
