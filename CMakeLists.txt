@@ -6,12 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 # 核心邏輯做成 library，主程式和測試共用
-add_library(etch_core src/state_machine.cpp src/etch_machine.cpp)
+find_package(Threads REQUIRED)
+add_library(etch_core src/state_machine.cpp src/etch_machine.cpp src/event_queue.cpp)
 target_include_directories(etch_core PUBLIC include)
+target_link_libraries(etch_core PUBLIC Threads::Threads)
 
 add_executable(etch_sim src/main.cpp)
-find_package(Threads REQUIRED)
-target_link_libraries(etch_sim PRIVATE etch_core Threads::Threads)
+target_link_libraries(etch_sim PRIVATE etch_core)
 
 # 下載 GoogleTest，類似 Maven dependency
 include(FetchContent)
@@ -23,7 +24,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(etch_tests tests/state_machine_test.cpp)
+add_executable(etch_tests tests/state_machine_test.cpp tests/event_queue_test.cpp)
 target_link_libraries(etch_tests PRIVATE etch_core GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(etch_tests)

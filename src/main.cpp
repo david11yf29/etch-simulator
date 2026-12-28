@@ -6,14 +6,52 @@
 #include <string>
 #include <thread>
 #include "etch_machine.h"
+#include "event_queue.h"
 
 int main() {
-    std::mutex mutex;
-    EtchMachine machine;
-    double pressure = 0.0;
+
+    EventQueue queue;
+    std::atomic<double> pressure{ 0.0 };
     std::atomic<bool> running{ true };
 
+    std::mutex coutMutex;
+    auto print = [&coutMutex](const std::string &text) {
+        std::lock_guard<std::mutex> lock(coutMutex);
+        std::cout << text << std::endl;
+        };
+
     std::cout << "Commands: start, sense, reset, quit\n";
+
+    std::thread control([&] {
+        EtchMachine machine;
+
+        while (const auto event = queue.pop()) {
+            const State before = machine.state();
+
+            if (*event == Event::Reset) {
+                const double current = pressure.load();
+
+                if (machine.reset(current)) {
+                    print(toString(before) + " -> " + toString(machine.state()));
+                }
+                else if (before == State::Alarm && !isPressureSafe(current)) {
+                    print("Interlock: pressure still " + std::to_string(current) + " mTorr, reset refused");
+                }
+                else {
+                    print("Rejected: reset in " + toString(before));
+                }
+                continue;
+            }
+
+            const bool accepted = machine.handle(*event);
+            if (accepted && machine.state() != before) {
+                print(toString(before) + " -> " + toString(machine.state()));
+            }
+            else if (!accepted && *event == Event::Start) {
+                print("Rejected: start in " + toString(before));
+            }
+        }
+        });
 
     std::thread sensor([&] {
         std::mt19937 rng{ std::random_device{}() };
@@ -21,71 +59,34 @@ int main() {
 
         while (running) {
             const double reading = pressureDist(rng);
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                pressure = reading;
-
-                const State before = machine.state();
-                if (!machine.checkPressure(pressure) && before != State::Alarm) {
-                    std::cout << "\nOver limit! " << pressure << " mTorr, " << toString(before) << " -> " << toString(machine.state()) << "\n[" << toString(machine.state()) << "] > " << std::flush;
-                }
-            }
+            pressure = reading;
+            queue.push(isPressureSafe(reading) ? Event::PressureReady : Event::Fault);
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        }}
-    );
+        }
+        });
 
     std::string line;
     while (true) {
-        {
-            std::lock_guard<std::mutex> lock(mutex);
-            std::cout << "[" << toString(machine.state()) << "] > " << std::flush;
-        }
-
         if (!std::getline(std::cin, line)) break;
         if (line == "quit") break;
 
-        std::lock_guard<std::mutex> lock(mutex);
-
-        if (line == "sense") {
-            std::cout << "Pressure: " << pressure << " mTorr\n";
-            continue;
-        }
-
-        Event event;
         if (line == "start") {
-            event = Event::Start;
+            queue.push(Event::Start);
         }
         else if (line == "reset") {
-            event = Event::Reset;
+            queue.push(Event::Reset);
+        }
+        else if (line == "sense") {
+            print("Pressure: " + std::to_string(pressure.load()) + " mTorr");
         }
         else {
-            std::cout << "Unknown command: " << line << "\n";
-            continue;
-        }
-
-        const State before = machine.state();
-        const bool blockedByInterlock =
-            event == Event::Reset && before == State::Alarm && !isPressureSafe(pressure);
-
-        bool accepted = false;
-        if (event == Event::Reset) {
-            accepted = machine.reset(pressure);
-        }
-        else {
-            accepted = machine.handle(event);
-        }
-
-        if (accepted) {
-            std::cout << toString(before) << " -> " << toString(machine.state()) << "\n";
-        }
-        else if (blockedByInterlock) {
-            std::cout << "Interlock: pressure still " << pressure << " mTorr, reset refused\n";
-        }
-        else {
-            std::cout << "Rejected: " << line << " in " << toString(before) << "\n";
+            print("Unknown command: " + line);
         }
     }
+
     running = false;
     sensor.join();
+    queue.close();
+    control.join();
     return 0;
 }
