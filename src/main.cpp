@@ -1,18 +1,19 @@
-#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <iostream>
+#include <memory>
 #include <mutex>
-#include <random>
 #include <string>
 #include <thread>
 #include "etch_machine.h"
 #include "event_queue.h"
+#include "pressure_monitor.h"
+#include "pressure_sensor.h"
 
 int main() {
 
     EventQueue queue;
-    std::atomic<double> pressure{ 0.0 };
+    PressureMonitor monitor(std::make_unique<SimulatedSensor>(), queue);
 
     std::mutex stopMutex;
     std::condition_variable stopCv;
@@ -33,7 +34,7 @@ int main() {
             const State before = machine.state();
 
             if (*event == Event::Reset) {
-                const double current = pressure.load();
+                const double current = monitor.latest();
 
                 if (machine.reset(current)) {
                     print(toString(before) + " -> " + toString(machine.state()));
@@ -58,13 +59,8 @@ int main() {
         });
 
     std::thread sensor([&] {
-        std::mt19937 rng{ std::random_device{}() };
-        std::uniform_real_distribution<double> pressureDist{ 0.0, 60.0 };
-
         while (true) {
-            const double reading = pressureDist(rng);
-            pressure = reading;
-            queue.push(isPressureSafe(reading) ? Event::PressureReady : Event::Fault);
+            monitor.poll();
 
             std::unique_lock<std::mutex> lock(stopMutex);
             const bool stopping = stopCv.wait_for(lock, std::chrono::milliseconds(500),
@@ -86,7 +82,7 @@ int main() {
             queue.push(Event::Reset);
         }
         else if (line == "sense") {
-            print("Pressure: " + std::to_string(pressure.load()) + " mTorr");
+            print("Pressure: " + std::to_string(monitor.latest()) + " mTorr");
         }
         else {
             print("Unknown command: " + line);

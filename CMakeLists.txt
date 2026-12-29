@@ -7,7 +7,7 @@ add_compile_options(-Wall -Wextra)
 
 # 核心邏輯做成 library，主程式和測試共用
 find_package(Threads REQUIRED)
-add_library(etch_core src/state_machine.cpp src/etch_machine.cpp src/event_queue.cpp)
+add_library(etch_core src/state_machine.cpp src/etch_machine.cpp src/event_queue.cpp src/pressure_sensor.cpp src/pressure_monitor.cpp)
 target_include_directories(etch_core PUBLIC include)
 target_link_libraries(etch_core PUBLIC Threads::Threads)
 
@@ -24,7 +24,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-add_executable(etch_tests tests/state_machine_test.cpp tests/event_queue_test.cpp)
+add_executable(etch_tests tests/state_machine_test.cpp tests/event_queue_test.cpp tests/pressure_monitor_test.cpp)
 target_link_libraries(etch_tests PRIVATE etch_core GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(etch_tests)
