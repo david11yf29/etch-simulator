@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <cstdio>
 #include <fstream>
+#include <chrono>
 #include <regex>
 #include <stdexcept>
 #include <string>
@@ -68,4 +69,22 @@ TEST(LoggerTest, ConcurrentWritesKeepLinesIntact) {
 
 TEST(LoggerTest, ThrowsWhenFileCannotOpen) {
     EXPECT_THROW(Logger("/no/such/dir/etch.log"), std::runtime_error);
+}
+
+TEST(LoggerTest, TimestampsNeverGoBackwards) {
+    const std::string path = freshLogPath("logger_time.log");
+    {
+        Logger logger(path);
+        for (int i = 0; i < 20; ++i) {
+            logger.log("control", "Idle", "Start");
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+    }
+
+    const auto lines = readLines(path);
+    ASSERT_EQ(lines.size(), 20u);
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+        // 前 23 個字元是時間，格式固定，可以直接比較字串
+        EXPECT_LE(lines[i - 1].substr(0, 23), lines[i].substr(0, 23));
+    }
 }
