@@ -36,3 +36,14 @@ std::string toString(State s) {
     }
     return "Unknown";
 }
+
+std::string toString(Event e) {
+    switch (e) {
+        case Event::Start: return "Start";
+        case Event::PressureReady: return "PressureReady";
+        case Event::ProcessDone: return "ProcessDone";
+        case Event::Fault: return "Fault";
+        case Event::Reset: return "Reset";
+    }
+    return "Unknown";
+}

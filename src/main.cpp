@@ -9,8 +9,10 @@
 #include "event_queue.h"
 #include "pressure_monitor.h"
 #include "pressure_sensor.h"
+#include "logger.h"
 
 int main() {
+    Logger logger("etch.log");
 
     EventQueue queue;
     PressureMonitor monitor(std::make_unique<SimulatedSensor>(), queue);
@@ -32,28 +34,29 @@ int main() {
 
         while (const auto event = queue.pop()) {
             const State before = machine.state();
+            const double current = monitor.latest();
 
-            if (*event == Event::Reset) {
-                const double current = monitor.latest();
+            if (*event == Event::Reset) machine.reset(current);
+            else machine.handle(*event);
 
-                if (machine.reset(current)) {
-                    print(toString(before) + " -> " + toString(machine.state()));
-                }
-                else if (before == State::Alarm && !isPressureSafe(current)) {
+            const State after = machine.state();
+            const bool changed = after != before;
+            const std::string states = changed ? toString(before) + " -> " + toString(after) : toString(before);
+            logger.log("control", states, toString(*event));
+
+            if (changed) {
+                print(states);
+            }
+            else if (*event == Event::Start) {
+                print("Rejected: start in " + toString(before));
+            }
+            else if (*event == Event::Reset) {
+                if (before == State::Alarm && !isPressureSafe(current)) {
                     print("Interlock: pressure still " + std::to_string(current) + " mTorr, reset refused");
                 }
                 else {
                     print("Rejected: reset in " + toString(before));
                 }
-                continue;
-            }
-
-            const bool accepted = machine.handle(*event);
-            if (accepted && machine.state() != before) {
-                print(toString(before) + " -> " + toString(machine.state()));
-            }
-            else if (!accepted && *event == Event::Start) {
-                print("Rejected: start in " + toString(before));
             }
         }
         });
@@ -73,6 +76,7 @@ int main() {
     std::string line;
     while (true) {
         if (!std::getline(std::cin, line)) break;
+        logger.log("keyboard", "-", line);
         if (line == "quit") break;
 
         if (line == "start") {

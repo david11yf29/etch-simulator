@@ -97,3 +97,11 @@ TEST(InterlockTest, ResetRefusedWhenPressureTooHigh) {
     EXPECT_FALSE(machine.reset(50.1));
     EXPECT_EQ(machine.state(), State::Alarm);
 }
+
+TEST(ToStringTest, ReturnsEventName) {
+    EXPECT_EQ(toString(Event::Start), "Start");
+    EXPECT_EQ(toString(Event::PressureReady), "PressureReady");
+    EXPECT_EQ(toString(Event::ProcessDone), "ProcessDone");
+    EXPECT_EQ(toString(Event::Fault), "Fault");
+    EXPECT_EQ(toString(Event::Reset), "Reset");
+}
