@@ -1,0 +1,24 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and test
+        run: |
+          cmake -S . -B build
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: ThreadSanitizer
+        run: |
+          # 避免 ThreadSanitizer 在新版 Linux kernel 上啟動失敗
+          sudo sysctl vm.mmap_rnd_bits=28
+          cmake -S . -B build-tsan -DCMAKE_CXX_FLAGS="-fsanitize=thread -g"
+          cmake --build build-tsan
+          ctest --test-dir build-tsan --output-on-failure
